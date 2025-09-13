@@ -2,85 +2,74 @@ const express = require('express');
 const app = express();
 const PORT = 8080; 
 
-app.get("/adicao/:numUm/:numDois", (req, res)=>{
+app.get("/calculadora" , (req, res)=>{
     try {
-        const {numUm,numDois} =req.params;
+        const {operador,numUm,numDois} =req.params;
+        
         if(isNaN(numUm) || numUm == undefined || numUm == null  || isNaN(numDois) || numDois == undefined || numDois == null){
-            return res.status(400).send(`Os valores recebidos não são numeros ou estão incompletos.`)        
+            return res.status(400).send(`Entrada de numero invalido!`);        
         }
+        
         const numeroUm = parseFloat(numUm);
         const numeroDois = parseFloat(numDois);
-        const soma = numeroUm + numeroDois
-        res.status(200).send (`Soma realizada dos numeros ${numeroUm} + ${numDois} = ${soma}`)
-     
-     
+        let resultado;
+
+        switch (operador) {
+            case "soma":
+                resultado = numeroUm + numeroDois;     
+                break;
+
+            case "subtracao":
+                if(numeroDois < 0 ){
+                return res.status(405).send("Segundo numero nao pode ser menor que zero")
+                }  
+                resultado = numeroUm - numeroDois;
+                
+                break;
+
+            case "multpicacao":
+                resultado = numeroUm * numeroDois;
+                break;
+
+            case "divisao":
+                if(numeroDois === 0 ){
+                   return res.status(400) .send ("nao e possivel divisao por 0")
+                }
+
+                resultado = numeroUm /numeroDois;
+                break;
+
+                
+                break;
+        
+            default:
+                return res.status(400) .send ("operador invalido ");
+            
+                break;
+        }
+
+    res.send(`resultado e ${resultado}`);
+
     } catch (error) {
            console.error(`Erro reportado: `, error)
            res.status(500).send(`Erro interno no servidor!`);
-    }
-});
-
-
-app.get("/subtracao/:numUm/:numDois", (req, res)=>{
-    try {
-        const {numUm,numDois} =req.params;
-        if(isNaN(numUm) || numUm == undefined || numUm == null  || isNaN(numDois) || numDois == undefined || numDois == null){
-            return res.status(400).send(`Os valores recebidos não são numeros ou estão incompletos.`)        
         }
-        const numeroUm = parseFloat(numUm);
-        const numeroDois = parseFloat(numDois);
-        const subtracao = numeroUm - numeroDois
-        res.status(200).send (`Soma realizada dos numeros ${numeroUm} - ${numDois} = ${subtracao}`)
-     
-     
-    } catch (error) {
-           console.error(`Erro reportado: `, error)
-           res.status(500).send(`Erro interno no servidor!`);
-    }
-});
+    });
     
+    
+    
+    app.listen(PORT, ()=>{
+        console.log(`Servidor rodando na porta ${PORT}`);
+    });
 
-app.get("/multiplicacao/:numUm/:numDois", (req, res)=>{
-    try {
-        const {numUm,numDois} =req.params;
-        if(isNaN(numUm) || numUm == undefined || numUm == null  || isNaN(numDois) || numDois == undefined || numDois == null){
-            return res.status(400).send(`Os valores recebidos não são numeros ou estão incompletos.`)        
-        }
-        const numeroUm = parseFloat(numUm);
-        const numeroDois = parseFloat(numDois);
-        const multiplicacao = numeroUm * numeroDois
-        res.status(200).send (`Soma realizada dos numeros ${numeroUm} * ${numDois} = ${multiplicacao}`)
-     
-     
-    } catch (error) {
-           console.error(`Erro reportado: `, error)
-           res.status(500).send(`Erro interno no servidor!`);
-    }
-});
-        
-app.get("/divisao/:numUm/:numDois", (req, res)=>{
-    try {
-        const {numUm,numDois} =req.params;
-        if(isNaN(numUm) || numUm == undefined || numUm == null  || isNaN(numDois) || numDois == undefined || numDois == null){
-                    return res.status(400).send(`Os valores recebidos não são numeros ou estão incompletos.`)        
-        }
-                const numeroUm = parseFloat(numUm);
-                const numeroDois = parseFloat(numDois);
-                const divisao = numeroUm / numeroDois
-                res.status(200).send (`Soma realizada dos numeros ${numeroUm} / ${numDois} = ${divisao}`)
-        
-        
-    } catch (error) {
-            console.error(`Erro reportado: `, error)
-            res.status(500).send(`Erro interno no servidor!`);
-    }
-});
+
+
+
+
+
 
 
     
     
 
-app.listen(PORT, ()=>{
-    console.log(`Servidor rodando na porta ${PORT}`);
-});
 
